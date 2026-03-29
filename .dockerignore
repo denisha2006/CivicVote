@@ -1,0 +1,36 @@
+# Dependencies — reinstalled inside the image
+node_modules/
+**/node_modules/
+
+# Build output
+dist/
+**/dist/
+tmp/
+out-tsc/
+*.tsbuildinfo
+
+# Secrets & env
+.env
+.env.*
+
+# Replit-specific files
+.replit
+.replitignore
+.cache/
+.local/
+.agents/
+attached_assets/
+
+# Git
+.git/
+.gitignore
+
+# Docs
+README.md
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log

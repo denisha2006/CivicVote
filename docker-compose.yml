@@ -1,0 +1,48 @@
+services:
+
+  # ── PostgreSQL ────────────────────────────────────────────────────────────
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER:     civicvote
+      POSTGRES_PASSWORD: civicvote
+      POSTGRES_DB:       civicvote
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      # Runs once on first start to create the schema + session table
+      - ./docker/init-session-table.sql:/docker-entrypoint-initdb.d/02-session-table.sql
+    healthcheck:
+      test:     ["CMD-SHELL", "pg_isready -U civicvote"]
+      interval: 5s
+      timeout:  5s
+      retries:  10
+
+  # ── API server ────────────────────────────────────────────────────────────
+  api:
+    build:
+      context:    .
+      dockerfile: Dockerfile.api
+    restart: unless-stopped
+    environment:
+      DATABASE_URL:   postgresql://civicvote:civicvote@db:5432/civicvote
+      SESSION_SECRET: change-this-to-a-long-random-secret-before-deploying
+      NODE_ENV:       development   # keeps cookies working over plain HTTP
+      PORT:           "8080"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # ── Frontend (nginx serving built assets + API proxy) ─────────────────────
+  frontend:
+    build:
+      context:    .
+      dockerfile: Dockerfile.frontend
+    restart: unless-stopped
+    ports:
+      - "3000:80"
+    depends_on:
+      - api
+
+volumes:
+  postgres_data:
