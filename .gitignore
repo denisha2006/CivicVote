@@ -1,49 +1,62 @@
-# See https://docs.github.com/en/get-started/getting-started-with-git/ignoring-files for more about ignoring files.
-
-# compiled output
-dist
-tmp
-out-tsc
+# ---- Build output ----
+dist/
+tmp/
+out-tsc/
 *.tsbuildinfo
-.expo
-.expo-shared
+build/
 
-# dependencies
-node_modules
+# ---- Dependencies ----
+node_modules/
 
-# IDEs and editors
-/.idea
+# ---- Environment & secrets ----
+.env
+.env.local
+.env.*.local
+.env.development
+.env.production
+
+# ---- Expo / React Native ----
+.expo/
+.expo-shared/
+
+# ---- IDEs ----
+.idea/
 .project
 .classpath
 .c9/
 *.launch
 .settings/
 *.sublime-workspace
-
-# IDE - VSCode
 .vscode/*
 !.vscode/settings.json
 !.vscode/tasks.json
 !.vscode/launch.json
 !.vscode/extensions.json
+.cursor/
 
-# misc
-/.sass-cache
-/connect.lock
-/coverage
-/libpeerconnection.log
-npm-debug.log
-yarn-error.log
-testem.log
-/typings
-
-# System Files
+# ---- OS ----
 .DS_Store
 Thumbs.db
 
-.cursor/rules/nx-rules.mdc
-.github/instructions/nx.instructions.md
+# ---- Logs ----
+npm-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+*.log
 
-# Replit
+# ---- Misc ----
+.sass-cache/
+coverage/
+/libpeerconnection.log
+/typings
+
+# ---- Replit-specific (not needed locally) ----
 .cache/
 .local/
+.replit
+.replitignore
+attached_assets/
+
+# ---- GitHub / NX generated ----
+.cursor/rules/nx-rules.mdc
+.github/instructions/nx.instructions.md
