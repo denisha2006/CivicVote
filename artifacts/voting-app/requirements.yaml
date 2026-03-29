@@ -1,0 +1,14 @@
+packages:
+  "recharts": "Used for visualizing poll voting results in the admin dashboard"
+  "framer-motion": "Used for subtle, professional page transitions and entry animations"
+  "clsx": "Utility for constructing conditionally joined className strings"
+  "tailwind-merge": "Utility for merging Tailwind CSS classes without style conflicts"
+
+images:
+  - path: "artifacts/voting-app/public/images/civic-bg.png"
+    description: "A bright, clean, out-of-focus background of classical government architecture featuring marble columns and steps. Very light, trustworthy, and official feeling."
+    aspect_ratio: "16:9"
+
+notes:
+  - "The frontend relies on the generated @workspace/api-client-react React Query hooks for API communication."
+  - "Wouter is used for routing."

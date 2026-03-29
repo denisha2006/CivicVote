@@ -1,15 +1,22 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Anonymous Ticket-Based Voting System API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: polls
+    description: Poll management
+  - name: options
+    description: Poll option management
+  - name: tickets
+    description: Voting ticket management
+  - name: votes
+    description: Vote casting
 paths:
   /healthz:
     get:
@@ -24,6 +31,315 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /polls:
+    get:
+      operationId: listPolls
+      tags: [polls]
+      summary: List all polls
+      responses:
+        "200":
+          description: List of polls
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Poll"
+    post:
+      operationId: createPoll
+      tags: [polls]
+      summary: Create a new poll
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreatePollBody"
+      responses:
+        "201":
+          description: Created poll
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Poll"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /polls/{pollId}:
+    get:
+      operationId: getPoll
+      tags: [polls]
+      summary: Get a single poll with its options
+      parameters:
+        - name: pollId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Poll with options
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PollWithOptions"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      operationId: deletePoll
+      tags: [polls]
+      summary: Delete a poll
+      parameters:
+        - name: pollId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /polls/{pollId}/options:
+    post:
+      operationId: createOption
+      tags: [options]
+      summary: Add an option to a poll
+      parameters:
+        - name: pollId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateOptionBody"
+      responses:
+        "201":
+          description: Created option
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Option"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Poll not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /polls/{pollId}/options/{optionId}:
+    delete:
+      operationId: deleteOption
+      tags: [options]
+      summary: Delete an option from a poll
+      parameters:
+        - name: pollId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: optionId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /polls/{pollId}/tickets:
+    get:
+      operationId: listTickets
+      tags: [tickets]
+      summary: List tickets for a poll
+      parameters:
+        - name: pollId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of tickets
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Ticket"
+        "404":
+          description: Poll not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    post:
+      operationId: generateTickets
+      tags: [tickets]
+      summary: Generate N tickets for a poll
+      parameters:
+        - name: pollId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GenerateTicketsBody"
+      responses:
+        "201":
+          description: Generated tickets
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Ticket"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Poll not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /polls/{pollId}/results:
+    get:
+      operationId: getPollResults
+      tags: [polls]
+      summary: Get vote counts per option for a poll
+      parameters:
+        - name: pollId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Poll results
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PollResults"
+        "404":
+          description: Poll not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /vote:
+    post:
+      operationId: castVote
+      tags: [votes]
+      summary: Cast a vote using a ticket
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CastVoteBody"
+      responses:
+        "201":
+          description: Vote recorded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VoteResponse"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Ticket or option not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: Ticket already used
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /vote/validate:
+    post:
+      operationId: validateTicket
+      tags: [votes]
+      summary: Validate a ticket code and return the associated poll + options
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ValidateTicketBody"
+      responses:
+        "200":
+          description: Ticket is valid
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ValidateTicketResponse"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Ticket not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: Ticket already used
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +350,194 @@ components:
       required:
         - status
 
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+
+    Poll:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        description:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - title
+        - description
+        - createdAt
+
+    CreatePollBody:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: ["string", "null"]
+      required:
+        - title
+
+    Option:
+      type: object
+      properties:
+        id:
+          type: integer
+        pollId:
+          type: integer
+        text:
+          type: string
+      required:
+        - id
+        - pollId
+        - text
+
+    CreateOptionBody:
+      type: object
+      properties:
+        text:
+          type: string
+      required:
+        - text
+
+    PollWithOptions:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        description:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+        options:
+          type: array
+          items:
+            $ref: "#/components/schemas/Option"
+      required:
+        - id
+        - title
+        - description
+        - createdAt
+        - options
+
+    Ticket:
+      type: object
+      properties:
+        id:
+          type: integer
+        pollId:
+          type: integer
+        code:
+          type: string
+        used:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - pollId
+        - code
+        - used
+        - createdAt
+
+    GenerateTicketsBody:
+      type: object
+      properties:
+        count:
+          type: integer
+          minimum: 1
+          maximum: 500
+      required:
+        - count
+
+    OptionResult:
+      type: object
+      properties:
+        optionId:
+          type: integer
+        text:
+          type: string
+        votes:
+          type: integer
+      required:
+        - optionId
+        - text
+        - votes
+
+    PollResults:
+      type: object
+      properties:
+        pollId:
+          type: integer
+        title:
+          type: string
+        totalVotes:
+          type: integer
+        results:
+          type: array
+          items:
+            $ref: "#/components/schemas/OptionResult"
+      required:
+        - pollId
+        - title
+        - totalVotes
+        - results
+
+    CastVoteBody:
+      type: object
+      properties:
+        ticketCode:
+          type: string
+        optionId:
+          type: integer
+      required:
+        - ticketCode
+        - optionId
+
+    VoteResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+      required:
+        - success
+        - message
+
+    ValidateTicketBody:
+      type: object
+      properties:
+        ticketCode:
+          type: string
+        pollId:
+          type: integer
+      required:
+        - ticketCode
+        - pollId
+
+    ValidateTicketResponse:
+      type: object
+      properties:
+        ticketId:
+          type: integer
+        pollId:
+          type: integer
+        poll:
+          $ref: "#/components/schemas/PollWithOptions"
+      required:
+        - ticketId
+        - pollId
+        - poll
