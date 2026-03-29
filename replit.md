@@ -51,12 +51,23 @@ artifacts-monorepo/
 2. Create poll at `/admin/polls/new` (title, description, options inline)
 3. Manage at `/admin/polls/:pollId` — generate tickets (1–500), view live results chart, see ticket status
 
+### Authentication
+
+Admin portal is protected by session-based authentication (express-session + connect-pg-simple PostgreSQL store):
+- Register at `/admin/register` (username + email + password, bcrypt cost 12)
+- Login at `/admin/login`
+- All `/api/polls*` routes require `requireAuth` middleware; `/api/vote*` and `/api/auth*` are public
+- Session cookie: `httpOnly`, 7-day expiry; `SameSite=none; Secure` in production
+- Session table: `user_sessions` (manually created, not auto-created due to esbuild bundling)
+
 ### Database Schema
 
 - **polls** — id, title, description, created_at
 - **options** — id, poll_id (FK), text
 - **tickets** — id, poll_id (FK), code (unique), used, created_at
 - **votes** — id, option_id (FK), ticket_id (FK), created_at
+- **admins** — id, username (unique), email (unique), password_hash, created_at
+- **user_sessions** — sid, sess, expire (connect-pg-simple managed)
 
 ### API Routes (all under `/api`)
 

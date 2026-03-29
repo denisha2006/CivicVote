@@ -16,6 +16,48 @@ export const HealthCheckResponse = zod.object({
 });
 
 /**
+ * @summary Register a new admin account
+ */
+export const registerAdminBodyUsernameMin = 3;
+export const registerAdminBodyUsernameMax = 30;
+
+export const registerAdminBodyPasswordMin = 8;
+
+export const RegisterAdminBody = zod.object({
+  username: zod
+    .string()
+    .min(registerAdminBodyUsernameMin)
+    .max(registerAdminBodyUsernameMax),
+  email: zod.string().email(),
+  password: zod.string().min(registerAdminBodyPasswordMin),
+});
+
+/**
+ * @summary Log in as admin
+ */
+export const LoginAdminBody = zod.object({
+  email: zod.string().email(),
+  password: zod.string(),
+});
+
+export const LoginAdminResponse = zod.object({
+  id: zod.number(),
+  username: zod.string(),
+  email: zod.string(),
+  createdAt: zod.coerce.date(),
+});
+
+/**
+ * @summary Get current authenticated admin
+ */
+export const GetAuthMeResponse = zod.object({
+  id: zod.number(),
+  username: zod.string(),
+  email: zod.string(),
+  createdAt: zod.coerce.date(),
+});
+
+/**
  * @summary List all polls
  */
 export const ListPollsResponseItem = zod.object({

@@ -9,6 +9,29 @@ export interface HealthStatus {
   status: string;
 }
 
+export interface AdminProfile {
+  id: number;
+  username: string;
+  email: string;
+  createdAt: string;
+}
+
+export interface RegisterBody {
+  /**
+   * @minLength 3
+   * @maxLength 30
+   */
+  username: string;
+  email: string;
+  /** @minLength 8 */
+  password: string;
+}
+
+export interface LoginBody {
+  email: string;
+  password: string;
+}
+
 export interface ErrorResponse {
   error: string;
 }

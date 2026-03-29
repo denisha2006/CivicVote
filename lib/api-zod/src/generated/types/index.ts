@@ -6,17 +6,20 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from "./adminProfile";
 export * from "./castVoteBody";
 export * from "./createOptionBody";
 export * from "./createPollBody";
 export * from "./errorResponse";
 export * from "./generateTicketsBody";
 export * from "./healthStatus";
+export * from "./loginBody";
 export * from "./option";
 export * from "./optionResult";
 export * from "./poll";
 export * from "./pollResults";
 export * from "./pollWithOptions";
+export * from "./registerBody";
 export * from "./ticket";
 export * from "./validateTicketBody";
 export * from "./validateTicketResponse";
